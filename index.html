@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor de Caidas | UPCH 2026</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    margin: 0;
+    padding: 0 0 32px;
+    color: var(--text);
+  }
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 18px 16px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+  }
+  .topbar .badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .contenedor {
+    max-width: 460px;
+    margin: 16px auto 0;
+    padding: 0 14px;
+  }
+  .tarjeta {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border);
+  }
+  .login-box {
+    text-align: center;
+    padding: 28px 20px;
+  }
+  .login-icon {
+    width: 54px;
+    height: 54px;
+    background: #eff6ff;
+    color: var(--accent);
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 12px;
+  }
+  .login-box h2 {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+    color: var(--primary);
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  input {
+    width: 100%;
+    padding: 14px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-align: center;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    text-transform: uppercase;
+    margin: 16px 0 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus {
+    border-color: var(--accent);
+  }
+  button {
+    width: 100%;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  button:hover { background: var(--accent-hover); }
+  button:active { transform: scale(0.99); }
+  .btn-secundario {
+    background: #f8fafc;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-secundario:hover {
+    background: #f1f5f9;
+    color: var(--primary);
+  }
+  .paciente-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .paciente-header h1 {
+    font-size: 1.3rem;
+    margin: 0 0 4px;
+    color: var(--primary);
+  }
+  .estado-box {
+    font-size: 1.55rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 16px;
+    border-radius: 12px;
+    margin: 14px 0 10px;
+    letter-spacing: 1px;
+    border: 2px solid transparent;
+    transition: all 0.25s ease;
+  }
+  .conexion-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #94a3b8;
+    display: inline-block;
+  }
+  .dot.online {
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+  }
+  .dot.offline {
+    background: #ef4444;
+  }
+  .metricas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .metrica {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .metrica .etiqueta {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .metrica .valor {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .seccion-titulo {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .fila:last-child { border-bottom: 0; padding-bottom: 0; }
+  .tag {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .tag-caida { background: #fee2e2; color: #dc2626; }
+  .tag-cancelada { background: #ffedd5; color: #d97706; }
+  .tag-atendida { background: #dcfce7; color: #16a34a; }
+  iframe {
+    width: 100%;
+    height: 210px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-top: 12px;
+  }
+  .mapa-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.88rem;
+  }
+  .oculto { display: none; }
+  .error {
+    color: #dc2626;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="badge">UPCH 2026 • ODS 3 SALUD Y BIENESTAR</div>
+  <h1>Sistema de Monitoreo de Caidas</h1>
+</div>
+
+<div class="contenedor">
+
+  <!-- 1. Pantalla para escribir el codigo -->
+  <div class="tarjeta login-box" id="pantallaCodigo">
+    <div class="login-icon">♥</div>
+    <h2>Acceso de Seguimiento</h2>
+    <div class="sub">Ingresa el codigo unico asignado al paciente</div>
+    <input id="campoCodigo" placeholder="EJ. K7M2Q9XA" autocomplete="off">
+    <button onclick="entrar()">Consultar paciente</button>
+    <div class="error" id="mensajeError"></div>
+  </div>
+
+  <!-- 2. Pantalla con los datos del paciente -->
+  <div class="oculto" id="pantallaPaciente">
+    <div class="tarjeta">
+      <div class="paciente-header">
+        <div>
+          <h1 id="nombre">-</h1>
+          <div class="sub" id="direccion">-</div>
+        </div>
+      </div>
+
+      <div class="estado-box" id="estado">-</div>
+
+      <div class="conexion-pill">
+        <span class="dot" id="puntoConexion"></span>
+        <span id="conexion">Verificando conexion...</span>
+      </div>
+
+      <div class="metricas-grid">
+        <div class="metrica">
+          <span class="etiqueta">Fuerza G</span>
+          <span class="valor" id="magnitud">-</span>
+        </div>
+        <div class="metrica">
+          <span class="etiqueta">Hora GPS</span>
+          <span class="valor" id="horaGps">-</span>
+        </div>
+        <div class="metrica">
+          <span class="etiqueta">Satelites</span>
+          <span class="valor" id="satelites">-</span>
+        </div>
+      </div>
+
+      <div id="ubicacion"></div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="seccion-titulo">📋 Historial de Eventos</div>
+      <div id="lista" class="sub">Cargando eventos...</div>
+    </div>
+
+    <button class="btn-secundario" onclick="salir()">Cambiar de paciente</button>
+  </div>
+
+</div>
+
+<script>
+// ------------------------------------------------------------
+// URL de Firebase Realtime Database (sin / al final)
+// ------------------------------------------------------------
+var FIREBASE_URL = "https://detector-caidas-5903c-default-rtdb.firebaseio.com";
+
+var codigo = "";        // codigo del paciente que se esta viendo
+var temporizador = null;
+
+function pedir(ruta, extra) {
+  var url = FIREBASE_URL + "/pacientes/" + codigo + "/" + ruta + ".json" + (extra || "");
+  return fetch(url).then(function (r) { return r.json(); });
+}
+
+function aHoraLima(ms) {
+  return new Date(ms).toLocaleString("es-PE", { timeZone: "America/Lima" });
+}
+
+function entrar() {
+  codigo = document.getElementById("campoCodigo").value.trim().toUpperCase();
+  if (codigo === "") { return; }
+  pedir("perfil").then(function (perfil) {
+    if (perfil === null) {
+      document.getElementById("mensajeError").textContent = "Codigo no encontrado.";
+      return;
+    }
+    document.getElementById("mensajeError").textContent = "";
+    document.getElementById("nombre").textContent = perfil.nombre;
+    document.getElementById("direccion").textContent = perfil.direccion;
+    document.getElementById("pantallaCodigo").className = "tarjeta login-box oculto";
+    document.getElementById("pantallaPaciente").className = "";
+    actualizar();
+    temporizador = setInterval(actualizar, 3000);
+  }).catch(function () {
+    document.getElementById("mensajeError").textContent = "No se pudo conectar con la nube.";
+  });
+}
+
+function salir() {
+  clearInterval(temporizador);
+  document.getElementById("pantallaPaciente").className = "oculto";
+  document.getElementById("pantallaCodigo").className = "tarjeta login-box";
+}
+
+function actualizar() {
+  pedir("estado").then(function (e) {
+    if (e === null) { return; }
+    var cajaEstado = document.getElementById("estado");
+    cajaEstado.textContent = e.estado;
+
+    if (e.estado === "CAIDA") {
+      cajaEstado.style.background = "#fef2f2";
+      cajaEstado.style.color = "#dc2626";
+      cajaEstado.style.borderColor = "#fecaca";
+    } else if (e.estado === "PREALERTA") {
+      cajaEstado.style.background = "#fff7ed";
+      cajaEstado.style.color = "#ea580c";
+      cajaEstado.style.borderColor = "#fed7aa";
+    } else {
+      cajaEstado.style.background = "#ecfdf5";
+      cajaEstado.style.color = "#059669";
+      cajaEstado.style.borderColor = "#a7f3d0";
+    }
+
+    document.getElementById("magnitud").textContent = e.magnitud + " g";
+    document.getElementById("horaGps").textContent = e.hora_gps;
+    document.getElementById("satelites").textContent = e.satelites;
+
+    var hace = Math.round((Date.now() - e.t) / 1000);
+    var conexion = document.getElementById("conexion");
+    var punto = document.getElementById("puntoConexion");
+    if (hace > 30) {
+      conexion.textContent = "Sin senal (ultimo dato hace " + hace + " s)";
+      punto.className = "dot offline";
+    } else {
+      conexion.textContent = "En linea • actualizado hace " + hace + " s";
+      punto.className = "dot online";
+    }
+
+    var cajaUbicacion = document.getElementById("ubicacion");
+    if (e.valido) {
+      var lat = e.lat; var lon = e.lon;
+      var mapa = "https://www.openstreetmap.org/export/embed.html?bbox="
+        + (lon - 0.003) + "," + (lat - 0.002) + "," + (lon + 0.003) + "," + (lat + 0.002)
+        + "&marker=" + lat + "," + lon;
+      var enlace = "https://maps.google.com/?q=" + lat + "," + lon;
+      cajaUbicacion.innerHTML = "<iframe src='" + mapa + "'></iframe>"
+        + "<div style='text-align:right'><a class='mapa-link' href='" + enlace
+        + "' target='_blank'>Abrir en Google Maps →</a></div>";
+    } else {
+      cajaUbicacion.innerHTML = "<div class='fila' style='margin-top:10px'><span class='sub'>Ubicacion GPS</span><span class='sub'>Esperando satelites...</span></div>";
+    }
+  });
+
+  pedir("caidas", '?orderBy=%22%24key%22&limitToLast=10').then(function (caidas) {
+    var lista = document.getElementById("lista");
+    if (caidas === null) {
+      lista.textContent = "Sin eventos registrados";
+      return;
+    }
+    var claves = Object.keys(caidas).sort().reverse();
+    var html = "";
+    for (var i = 0; i < claves.length; i++) {
+      var ev = caidas[claves[i]];
+      var claseTag = "tag-caida";
+      if (ev.resultado === "CANCELADA") { claseTag = "tag-cancelada"; }
+      else if (ev.resultado === "ATENDIDA") { claseTag = "tag-atendida"; }
+
+      html += "<div class='fila'>"
+            + "<span>" + aHoraLima(ev.t) + "</span>"
+            + "<span><span class='tag " + claseTag + "'>" + ev.resultado + "</span> <strong>" + ev.pico + " g</strong></span>"
+            + "</div>";
+    }
+    lista.innerHTML = html;
+  });
+}
+</script>
+</body>
+</html> 
